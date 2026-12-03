@@ -143,9 +143,9 @@ class SideWidget(QWidget):
     def __init__(self, parent: QWidget):
         QWidget.__init__(self, parent)
         self._wizard = parent.workflow_wizard
-        self._prefix = "├─ "
-        self._end_prefix = "└─ "
-        self._newline = "<br/>│<br/>"
+        self._prefix = r"\> "
+        self._end_prefix = r"\> "
+        self._newline = "<br/><br/>"
         self._breadcrumbs = QTextEdit()
         self._breadcrumbs.setReadOnly(True)
 
