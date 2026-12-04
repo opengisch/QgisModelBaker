@@ -1173,6 +1173,14 @@ class WorkflowWizardDialog(QDialog):
             m.right() + horizontal_splitter.handleWidth(),
             m.bottom(),
         )
+        # add handle width to the right margin of the log panel also
+        lm = self.log_panel.layout().contentsMargins()
+        self.log_panel.layout().setContentsMargins(
+            lm.left() + horizontal_splitter.handleWidth(),
+            lm.top(),
+            lm.right() + horizontal_splitter.handleWidth(),
+            lm.bottom(),
+        )
 
     def append_dropped_files(self, dropped_files, dropped_ini_files):
         """
