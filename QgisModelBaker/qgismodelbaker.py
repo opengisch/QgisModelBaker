@@ -233,7 +233,9 @@ class QgisModelBakerPlugin(QObject):
         self.__validate_action.setCheckable(True)
         self.__topping_wizard_action.setCheckable(True)
 
-        self.__configure_action.triggered.connect(self.show_options_dialog)
+        self.__configure_action.triggered.connect(
+            lambda: self.show_options_dialog()
+        )
         self.__datasetmanager_action.triggered.connect(
             self.show_datasetmanager_dialog
         )
