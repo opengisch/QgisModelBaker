@@ -17,6 +17,8 @@
  ***************************************************************************/
 """
 
+import logging
+
 from qgis.PyQt.QtWidgets import QWidget
 
 import QgisModelBaker.libs.modelbaker.utils.db_utils as db_utils
@@ -50,15 +52,31 @@ class SetSequencePanel(QWidget, WIDGET_UI):
 
     def load_sequence(self):
         db_connector = db_utils.get_db_connector(self.configuration)
+        error_message = None
         if db_connector:
-            self.last_loaded_sequence_value = (
-                db_connector.get_ili2db_sequence_value() or 0
-            )
+            try:
+                get_seq, seq = db_connector.get_ili2db_sequence_value()
+                if get_seq:
+                    self.last_loaded_sequence_value = seq or 0
+                else:
+                    self.last_loaded_sequence_value = 0
+                    error_message = seq
+            except Exception as e:
+                # e.g. missing privileges on the sequence (psycopg2.errors.InsufficientPrivilege)
+                self.last_loaded_sequence_value = 0
+                error_message = str(e).strip()
+                logging.getLogger("qgismodelbaker").warning(
+                    f"Could not load T_Id sequence value: {error_message}"
+                )
         else:
             self.last_loaded_sequence_value = 0
 
         # not loaded is 0
         self.sequence_value_edit.setValue(self.last_loaded_sequence_value)
+        if error_message:
+            return False, self.tr(
+                "Could not load T_Id: {}. Maybe the user has no privileges on the sequence (try with superuser login)."
+            ).format(error_message)
         if self.last_loaded_sequence_value == 0:
             return False, self.tr(
                 "Could not load T_Id. Maybe wrong credentials."
