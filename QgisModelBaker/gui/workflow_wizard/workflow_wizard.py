@@ -1165,6 +1165,14 @@ class WorkflowWizardDialog(QDialog):
         horizontal_layout.addWidget(horizontal_splitter)
         horizontal_splitter.setHandleWidth(9)
         self.setLayout(horizontal_layout)
+        # add handle width to the right margin to keep it symmetrical
+        m = horizontal_layout.contentsMargins()
+        horizontal_layout.setContentsMargins(
+            m.left(),
+            m.top(),
+            m.right() + horizontal_splitter.handleWidth(),
+            m.bottom(),
+        )
 
     def append_dropped_files(self, dropped_files, dropped_ini_files):
         """
