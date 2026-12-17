@@ -221,16 +221,31 @@ class CreateBasketModel(QAbstractTableModel):
                 basket_setting = self.basket_settings[topic_key]
                 if basket_setting["create"]:
                     # basket should be created
+                    bid_value = basket_setting["bid_value"]
+                    if "{t_id}" in bid_value:
+                        next_tid = self._next_tid_value(db_connector)
+                        if next_tid is None:
+                            # e.g. missing privileges on the sequence
+                            feedbacks.append(
+                                (
+                                    False,
+                                    self.tr(
+                                        'Could not create basket for topic "{}": Could not get the next T_Id from the sequence.'
+                                    ).format(topic_key),
+                                )
+                            )
+                            continue
+                        bid_value = bid_value.format(
+                            t_id=(
+                                f"{next_tid:08}"
+                                if len(bid_value) > 6
+                                else next_tid
+                            )
+                        )
                     status, message = db_connector.create_basket(
                         dataset_tid,
                         topic_key,
-                        basket_setting["bid_value"].format(
-                            t_id=(
-                                f"{self._next_tid_value(db_connector):08}"
-                                if len(basket_setting["bid_value"]) > 6
-                                else self._next_tid_value(db_connector)
-                            )
-                        ),
+                        bid_value,
                         basket_setting["attachmentkey"],
                     )
                     feedbacks.append((status, message))
