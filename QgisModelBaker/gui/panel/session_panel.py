@@ -38,6 +38,7 @@ from QgisModelBaker.libs.modelbaker.iliwrapper.ili2dbutils import (
     JavaNotFoundError,
 )
 from QgisModelBaker.libs.modelbaker.utils.globals import DbActionType, LogLevel
+from QgisModelBaker.libs.modelbaker.utils.qgis_utils import QgisSettingsUtils
 from QgisModelBaker.libs.modelbaker.utils.qt_utils import OverrideCursor
 from QgisModelBaker.utils.globals import DEFAULT_DATASETNAME, DbIliMode
 
@@ -149,13 +150,9 @@ class SessionPanel(QWidget, WIDGET_UI):
         )
 
     def setup_session_values(self):
-        if self.configuration.tool & DbIliMode.pg:
-            # on pg we should consider the user account name as fallback
-            if (
-                not self.configuration.db_use_super_login
-                and not self.configuration.dbusr
-            ):
-                self.configuration.dbusr = QgsApplication.userLoginName()
+        # get proxy and username fallback
+        self.get_configuration_from_qgis_system(self.configuration)
+
         if self.db_action_type == DbActionType.SCHEMA_IMPORT:
             self.configuration.ilifile = ""
             if os.path.isfile(self.file):
@@ -237,6 +234,20 @@ class SessionPanel(QWidget, WIDGET_UI):
             self.configuration.ilimodels = ";".join(self.models)
             self.configuration.dataset = ";".join(self.datasets)
             self.configuration.baskets = self.baskets
+
+    def get_configuration_from_qgis_system(self, configuration):
+        # we consider the proxy settings from the qgis settings
+        configuration.proxy_host, configuration.proxy_port = (
+            QgisSettingsUtils.proxy_settings()
+        )
+
+        # on pg we consider the user account name as fallback
+        if configuration.tool & DbIliMode.pg:
+            if (
+                not configuration.db_use_super_login
+                and not configuration.dbusr
+            ):
+                configuration.dbusr = QgsApplication.userLoginName()
 
     def set_button_to_create(self):
         """
