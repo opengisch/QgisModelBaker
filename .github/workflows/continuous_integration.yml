@@ -58,7 +58,7 @@ jobs:
           name: QgisModelBaker_${{ github.event.pull_request.head.sha }}
           path: QgisModelBaker_${{ github.event.pull_request.head.sha }}
       - name: Create comment
-        uses: marocchino/sticky-pull-request-comment@v2
+        uses: marocchino/sticky-pull-request-comment@v4
         with:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           message: |
